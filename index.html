@@ -8,23 +8,38 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="style.css">
 </head>
-<body class="page-bg min-h-screen">
+<body class="page-bg min-h-screen text-xs">
     <div class="app-shell min-h-screen flex">
       <input id="main-drawer" type="checkbox" class="drawer-toggle" />
       <div class="app-main drawer-content flex-1 min-h-screen flex flex-col">
         <!-- Navbar -->
-        <div class="w-full navbar modern-navbar px-4 sticky top-0 z-30">
+        <div class="w-full navbar modern-navbar px-3 lg:px-5 sticky top-0 z-30 min-h-12 h-12">
           <div class="flex-none lg:hidden">
-            <label for="main-drawer" class="btn btn-square btn-ghost">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" /></svg>
+            <label for="main-drawer" class="btn btn-square btn-ghost btn-xs">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" /></svg>
             </label>
           </div>
-          <div class="flex-1 px-2">
-            <span class="page-title">Dashboard</span>
+          <div class="flex-1 px-2 flex items-center gap-2">
+            <span class="page-title text-sm font-semibold">Dashboard</span>
+            <span id="dashboardLiveBadge" class="badge badge-xs badge-ghost hidden sm:inline-flex">Live</span>
+          </div>
+          <div class="flex-none flex items-center gap-1.5">
+            <button
+              type="button"
+              id="soundToggleBtn"
+              onclick="toggleDashboardSound()"
+              class="btn btn-xs btn-ghost gap-1"
+              title="Toggle UI Sound Effects"
+              aria-pressed="true"
+            >
+              <span id="soundIcon">🔊</span>
+              <span id="soundLabel" class="hidden sm:inline">SFX On</span>
+            </button>
           </div>
         </div>
+
         <!-- Main Content -->
-        <div class="p-4 lg:p-6 animate-fadeIn">
+        <div class="p-3 lg:p-5 animate-fadeIn space-y-4">
           <!-- Hero Header -->
           <div class="page-hero animate-slideDown">
             <div class="hero-bg-blob w-64 h-64 bg-white" style="top:-40px;left:-20px;"></div>
@@ -34,18 +49,18 @@
               <div class="hero-main">
                 <div class="hero-left flex items-start gap-3 min-w-0">
                   <div class="hero-title-wrap flex items-start gap-3 min-w-0">
-                  <div class="hero-icon-shell">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-4 0h4" /></svg>
-                  </div>
-                  <div class="min-w-0">
-                    <h1 class="hero-title text-2xl leading-tight">Welcome to PO Manager</h1>
-                    <p class="hero-subtitle">RANGA ELECTRICALS PVT LTD</p>
-                  </div>
+                    <div class="hero-icon-shell">
+                      <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-4 0h4" /></svg>
+                    </div>
+                    <div class="min-w-0">
+                      <h1 class="hero-title text-lg lg:text-xl leading-tight">Welcome to PO Manager</h1>
+                      <p class="hero-subtitle text-xs">RANGA ELECTRICALS PVT LTD</p>
+                    </div>
                   </div>
                 </div>
                 <div class="hero-right">
                   <div class="flex items-center gap-2 flex-wrap">
-                    <span id="dashboardDate" class="badge-soft bg-white/25 text-white border-white/30">--</span>
+                    <span id="dashboardDate" class="badge-soft bg-white/25 text-white border-white/30 text-[11px]">--</span>
                     <button type="button" onclick="refreshDashboard()" class="btn btn-xs bg-white/20 border-white/30 text-white hover:bg-white/30">
                       Refresh
                     </button>
@@ -57,14 +72,14 @@
           </div>
 
           <!-- Stats Grid -->
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <div class="stat-card bg-gradient-to-br from-blue-600 to-blue-700">
               <div class="stat-card-blob"></div>
               <div class="flex items-center justify-between relative">
                 <div>
-                  <div class="stat-card-label"><span class="label-icon" aria-hidden="true">📄</span> Total POs</div>
-                  <div class="stat-card-value" id="statPOs">--</div>
-                  <div class="stat-card-trend" id="statPOsTrend">--</div>
+                  <div class="stat-card-label text-xs"><span class="label-icon" aria-hidden="true">📄</span> Total POs</div>
+                  <div class="stat-card-value text-xl" id="statPOs">--</div>
+                  <div class="stat-card-trend text-[11px]" id="statPOsTrend">--</div>
                 </div>
                 <div class="stat-card-icon">
                   <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" /></svg>
@@ -75,9 +90,9 @@
               <div class="stat-card-blob"></div>
               <div class="flex items-center justify-between relative">
                 <div>
-                  <div class="stat-card-label"><span class="label-icon" aria-hidden="true">👤</span> Vendors</div>
-                  <div class="stat-card-value" id="statVendors">--</div>
-                  <div class="stat-card-trend" id="statVendorsTrend">--</div>
+                  <div class="stat-card-label text-xs"><span class="label-icon" aria-hidden="true">👤</span> Vendors</div>
+                  <div class="stat-card-value text-xl" id="statVendors">--</div>
+                  <div class="stat-card-trend text-[11px]" id="statVendorsTrend">--</div>
                 </div>
                 <div class="stat-card-icon">
                   <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
@@ -88,9 +103,9 @@
               <div class="stat-card-blob"></div>
               <div class="flex items-center justify-between relative">
                 <div>
-                  <div class="stat-card-label"><span class="label-icon" aria-hidden="true">📦</span> Items</div>
-                  <div class="stat-card-value" id="statItems">--</div>
-                  <div class="stat-card-trend" id="statItemsTrend">--</div>
+                  <div class="stat-card-label text-xs"><span class="label-icon" aria-hidden="true">📦</span> Items</div>
+                  <div class="stat-card-value text-xl" id="statItems">--</div>
+                  <div class="stat-card-trend text-[11px]" id="statItemsTrend">--</div>
                 </div>
                 <div class="stat-card-icon">
                   <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" /></svg>
@@ -101,9 +116,9 @@
               <div class="stat-card-blob"></div>
               <div class="flex items-center justify-between relative">
                 <div>
-                  <div class="stat-card-label"><span class="label-icon" aria-hidden="true">⚡</span> Total PO Value</div>
-                  <div class="stat-card-value" id="statPOValue">--</div>
-                  <div class="stat-card-trend" id="statPOValueTrend">--</div>
+                  <div class="stat-card-label text-xs"><span class="label-icon" aria-hidden="true">⚡</span> Total PO Value</div>
+                  <div class="stat-card-value text-xl" id="statPOValue">--</div>
+                  <div class="stat-card-trend text-[11px]" id="statPOValueTrend">--</div>
                 </div>
                 <div class="stat-card-icon">
                   <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
@@ -113,55 +128,79 @@
           </div>
 
           <!-- KPI Strip -->
-          <div class="kpi-strip mb-6">
+          <div class="kpi-strip">
             <div class="kpi-mini">
-              <div class="label">Average PO Value</div>
-              <div class="value" id="kpiAvgPoValue">--</div>
-              <div class="hint" id="kpiAvgPoHint">--</div>
+              <div class="label text-[11px]">Average PO Value</div>
+              <div class="value text-sm font-bold" id="kpiAvgPoValue">--</div>
+              <div class="hint text-[11px]" id="kpiAvgPoHint">--</div>
             </div>
             <div class="kpi-mini">
-              <div class="label">Current Month POs</div>
-              <div class="value" id="kpiMonthPOs">--</div>
-              <div class="hint" id="kpiMonthAmount">--</div>
+              <div class="label text-[11px]">Current Month POs</div>
+              <div class="value text-sm font-bold" id="kpiMonthPOs">--</div>
+              <div class="hint text-[11px]" id="kpiMonthAmount">--</div>
             </div>
             <div class="kpi-mini">
-              <div class="label">Active Vendors</div>
-              <div class="value" id="kpiActiveVendors">--</div>
-              <div class="hint">Vendors with at least one PO</div>
+              <div class="label text-[11px]">Active Vendors</div>
+              <div class="value text-sm font-bold" id="kpiActiveVendors">--</div>
+              <div class="hint text-[11px]">Vendors with at least one PO</div>
             </div>
             <div class="kpi-mini">
-              <div class="label">Line Items Tracked</div>
-              <div class="value" id="kpiLineItems">--</div>
-              <div class="hint">Across all POs</div>
+              <div class="label text-[11px]">Line Items Tracked</div>
+              <div class="value text-sm font-bold" id="kpiLineItems">--</div>
+              <div class="hint text-[11px]">Across all POs</div>
             </div>
           </div>
 
-          <!-- Action Center -->
-          <div class="modern-card mb-6">
-            <div class="card-header">
-              <div class="header-icon bg-gradient-to-br from-amber-500 to-orange-600 text-white">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+          <!-- Action Center + Quick Filter -->
+          <div class="modern-card">
+            <div class="card-header py-2.5 px-4 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <div class="header-icon bg-gradient-to-br from-amber-500 to-orange-600 text-white">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+                </div>
+                <div>
+                  <div class="header-title text-xs font-bold">Action Center & Quick Filter</div>
+                  <div class="header-subtitle text-[11px]">Shortcuts, search & timeframe filter</div>
+                </div>
               </div>
-              <div>
-                <div class="header-title">Action Center</div>
-                <div class="header-subtitle">Quick shortcuts for daily work</div>
+              <div class="flex flex-wrap items-center gap-2">
+                <input
+                  type="search"
+                  id="dashboardSearchInput"
+                  oninput="applyDashboardFilters()"
+                  placeholder="Search PO no, vendor, item..."
+                  class="input input-bordered input-xs h-7 w-44 sm:w-52 text-xs"
+                />
+                <select
+                  id="dashboardPeriodSelect"
+                  onchange="applyDashboardFilters()"
+                  class="select select-bordered select-xs h-7 min-h-7 text-xs"
+                >
+                  <option value="all" selected>All Time</option>
+                  <option value="30">Last 30 Days</option>
+                  <option value="90">Last 90 Days</option>
+                  <option value="180">Last 6 Months</option>
+                </select>
+                <button type="button" onclick="resetDashboardFilters()" class="btn btn-xs btn-ghost h-7 min-h-7">
+                  Reset
+                </button>
               </div>
             </div>
-            <div class="card-content">
+            <div class="card-content py-3 px-4">
               <div class="quick-actions">
-                <a href="pages/add-po.html" class="quick-action-btn" data-po-edit>
+                <a href="pages/add-po.html" class="quick-action-btn text-xs" data-po-edit>
                   <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg>
                   New PO
                 </a>
-                <a href="pages/po-list.html" class="quick-action-btn">
+                <a href="pages/po-list.html" class="quick-action-btn text-xs">
                   <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" /></svg>
                   PO Register
                 </a>
-                <a href="pages/analytics.html" class="quick-action-btn">
+                <a href="pages/analytics.html" class="quick-action-btn text-xs">
                   <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>
                   Analytics
                 </a>
-                <button type="button" onclick="downloadDashboardSummaryCsv()" class="quick-action-btn">
+                <button type="button" onclick="downloadDashboardSummaryCsv()" class="quick-action-btn text-xs">
                   <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
                   Export Summary
                 </button>
@@ -169,174 +208,328 @@
             </div>
           </div>
 
-          <!-- Dashboard Insights -->
-          <div class="grid grid-cols-1 xl:grid-cols-3 gap-4 mb-6">
+          <!-- Dashboard Insights Row 1 -->
+          <div class="grid grid-cols-1 xl:grid-cols-3 gap-3">
             <div class="modern-card xl:col-span-2">
-              <div class="card-header">
+              <div class="card-header py-2.5 px-4">
                 <div class="header-icon bg-gradient-to-br from-sky-500 to-blue-600 text-white">
                   <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3v18h18M7 14l3-3 3 2 4-5" /></svg>
                 </div>
                 <div>
-                  <div class="header-title">Monthly Spend Trend</div>
-                  <div class="header-subtitle" id="dashboardTrendSubtitle">Last 6 months with data</div>
+                  <div class="header-title text-xs font-bold">Monthly Spend Trend</div>
+                  <div class="header-subtitle text-[11px]" id="dashboardTrendSubtitle">Last 6 months with data</div>
                 </div>
               </div>
-              <div class="card-content">
+              <div class="card-content py-3 px-4">
                 <div class="trend-bars" id="dashboardTrendBars"></div>
               </div>
             </div>
             <div class="modern-card">
-              <div class="card-header">
+              <div class="card-header py-2.5 px-4">
                 <div class="header-icon bg-gradient-to-br from-violet-500 to-fuchsia-600 text-white">
                   <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
                 </div>
                 <div>
-                  <div class="header-title">Top Vendors</div>
-                  <div class="header-subtitle">By PO value</div>
+                  <div class="header-title text-xs font-bold">Top Vendors</div>
+                  <div class="header-subtitle text-[11px]">By PO value</div>
                 </div>
               </div>
-              <div class="card-content">
+              <div class="card-content py-3 px-4">
                 <div class="insight-list" id="dashboardTopVendors"></div>
               </div>
             </div>
           </div>
 
-          <div class="grid grid-cols-1 xl:grid-cols-3 gap-4 mb-6">
+          <!-- Dashboard Insights Row 2 -->
+          <div class="grid grid-cols-1 xl:grid-cols-3 gap-3">
             <div class="modern-card xl:col-span-2">
-              <div class="card-header">
+              <div class="card-header py-2.5 px-4">
                 <div class="header-icon bg-gradient-to-br from-emerald-500 to-teal-600 text-white">
                   <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>
                 </div>
                 <div>
-                  <div class="header-title">Recent Purchase Orders</div>
-                  <div class="header-subtitle">Latest 6 entries</div>
+                  <div class="header-title text-xs font-bold">Recent Purchase Orders</div>
+                  <div class="header-subtitle text-[11px]" id="dashboardRecentSubtitle">Latest 6 entries</div>
                 </div>
               </div>
-              <div class="card-content overflow-x-auto" id="dashboardRecentPOs"></div>
+              <div class="card-content py-3 px-4 overflow-x-auto" id="dashboardRecentPOs"></div>
             </div>
-            <div class="modern-card">
-              <div class="card-header">
-                <div class="header-icon bg-gradient-to-br from-cyan-500 to-blue-600 text-white">
-                  <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" /></svg>
+            <div class="space-y-3">
+              <div class="modern-card">
+                <div class="card-header py-2.5 px-4">
+                  <div class="header-icon bg-gradient-to-br from-cyan-500 to-blue-600 text-white">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" /></svg>
+                  </div>
+                  <div>
+                    <div class="header-title text-xs font-bold">Top Items</div>
+                    <div class="header-subtitle text-[11px]">Most requested</div>
+                  </div>
                 </div>
-                <div>
-                  <div class="header-title">Top Items</div>
-                  <div class="header-subtitle">Most requested</div>
+                <div class="card-content py-3 px-4">
+                  <div class="insight-list" id="dashboardTopItems"></div>
                 </div>
               </div>
-              <div class="card-content">
-                <div class="insight-list" id="dashboardTopItems"></div>
+              <div class="modern-card">
+                <div class="card-header py-2.5 px-4">
+                  <div class="header-icon bg-gradient-to-br from-amber-500 to-rose-500 text-white">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" /></svg>
+                  </div>
+                  <div>
+                    <div class="header-title text-xs font-bold">Spend by Category</div>
+                    <div class="header-subtitle text-[11px]">Estimated item split</div>
+                  </div>
+                </div>
+                <div class="card-content py-3 px-4">
+                  <div class="insight-list" id="dashboardCategories"></div>
+                </div>
               </div>
             </div>
           </div>
 
           <!-- Quick Navigation -->
           <div class="modern-card">
-            <div class="card-header">
+            <div class="card-header py-2.5 px-4">
               <div class="header-icon bg-gradient-to-br from-slate-500 to-gray-600 text-white">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" /></svg>
               </div>
-              <div class="header-title">Quick Navigation</div>
+              <div class="header-title text-xs font-bold">Quick Navigation</div>
             </div>
-            <div class="card-content">
-              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="card-content py-3 px-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                 <a href="pages/po-list.html" class="nav-card group">
                   <div class="nav-card-icon bg-gradient-to-br from-blue-500 to-indigo-600 text-white">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" /></svg>
                   </div>
-                  <div class="font-semibold text-slate-800 group-hover:text-indigo-600 transition-colors">Purchase Orders</div>
-                  <div class="text-xs text-slate-500 mt-0.5">View, create, and manage all POs</div>
+                  <div class="font-semibold text-xs text-slate-800 group-hover:text-indigo-600 transition-colors">Purchase Orders</div>
+                  <div class="text-[11px] text-slate-500 mt-0.5">View, create, and manage all POs</div>
                 </a>
                 <a href="pages/analytics.html" class="nav-card group">
                   <div class="nav-card-icon bg-gradient-to-br from-violet-500 to-fuchsia-600 text-white">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>
                   </div>
-                  <div class="font-semibold text-slate-800 group-hover:text-fuchsia-600 transition-colors">Analytics</div>
-                  <div class="text-xs text-slate-500 mt-0.5">Charts, reports & insights</div>
+                  <div class="font-semibold text-xs text-slate-800 group-hover:text-fuchsia-600 transition-colors">Analytics</div>
+                  <div class="text-[11px] text-slate-500 mt-0.5">Charts, reports & insights</div>
                 </a>
                 <a href="pages/vendor-master.html" class="nav-card group">
                   <div class="nav-card-icon bg-gradient-to-br from-purple-500 to-violet-600 text-white">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
                   </div>
-                  <div class="font-semibold text-slate-800 group-hover:text-purple-600 transition-colors">Vendor Master</div>
-                  <div class="text-xs text-slate-500 mt-0.5">Manage vendor records</div>
+                  <div class="font-semibold text-xs text-slate-800 group-hover:text-purple-600 transition-colors">Vendor Master</div>
+                  <div class="text-[11px] text-slate-500 mt-0.5">Manage vendor records</div>
                 </a>
                 <a href="pages/item-master.html" class="nav-card group">
                   <div class="nav-card-icon bg-gradient-to-br from-emerald-500 to-teal-600 text-white">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" /></svg>
                   </div>
-                  <div class="font-semibold text-slate-800 group-hover:text-emerald-600 transition-colors">Item Master</div>
-                  <div class="text-xs text-slate-500 mt-0.5">Manage item records</div>
+                  <div class="font-semibold text-xs text-slate-800 group-hover:text-emerald-600 transition-colors">Item Master</div>
+                  <div class="text-[11px] text-slate-500 mt-0.5">Manage item records</div>
                 </a>
               </div>
             </div>
           </div>
         </div>
       </div>
+
       <!-- Sidebar -->
       <div class="app-sidebar-shell drawer-side">
         <label for="main-drawer" class="drawer-overlay app-overlay"></label>
-        <aside class="modern-sidebar flex flex-col w-64 min-h-full">
+        <aside class="modern-sidebar flex flex-col w-64 min-h-full text-xs">
           <div class="sidebar-brand">
-            <div class="brand-title">PO Manager</div>
-            <div class="brand-subtitle">Ranga Electricals</div>
+            <div class="brand-title text-sm">PO Manager</div>
+            <div class="brand-subtitle text-[11px]">Ranga Electricals</div>
           </div>
-          <ul class="menu menu-md flex-1">
+          <ul class="menu menu-sm flex-1">
             <li><a href="index.html" class="active">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-4 0h4" /></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-4 0h4" /></svg>
               Dashboard
             </a></li>
             <li><a href="pages/add-po.html">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg>
               Create PO
             </a></li>
             <li><a href="pages/po-list.html">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" /></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" /></svg>
               Purchase Orders
             </a></li>
             <li><a href="pages/analytics.html">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>
               Analytics
             </a></li>
             <li><a href="pages/vendor-master.html">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
               Vendor Master
             </a></li>
             <li><a href="pages/item-master.html">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" /></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" /></svg>
               Item Master
             </a></li>
           </ul>
         </aside>
       </div>
     </div>
+
     <script src="main.js"></script>
     <script>
+      /* =========================================================================
+       * Sound Effects Engine (Web Audio API - zero external audio dependencies)
+       * ========================================================================= */
+      (function() {
+        var STORAGE_KEY = 'po_manager_sfx_enabled';
+        function SoundEngine() {
+          this.ctx = null;
+          var saved = localStorage.getItem(STORAGE_KEY);
+          this.enabled = saved === null ? true : saved === 'true';
+        }
+        SoundEngine.prototype._ctx = function() {
+          if (!this.enabled) return null;
+          if (!this.ctx) {
+            var Ctx = window.AudioContext || window.webkitAudioContext;
+            if (Ctx) this.ctx = new Ctx();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(function() {});
+          }
+          return this.ctx;
+        };
+        SoundEngine.prototype.tone = function(freq, duration, type, delay, peak) {
+          var ctx = this._ctx();
+          if (!ctx) return;
+          var start = ctx.currentTime + (delay || 0);
+          var dur = duration || 0.08;
+          var vol = peak || 0.06;
+          var osc = ctx.createOscillator();
+          var gain = ctx.createGain();
+          osc.type = type || 'sine';
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(0.0001, start);
+          gain.gain.exponentialRampToValueAtTime(vol, start + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(start);
+          osc.stop(start + dur + 0.02);
+        };
+        SoundEngine.prototype.click = function() {
+          this.tone(640, 0.045, 'triangle', 0, 0.045);
+        };
+        SoundEngine.prototype.success = function() {
+          this.tone(523.25, 0.08, 'sine', 0, 0.06);
+          this.tone(659.25, 0.08, 'sine', 0.075, 0.06);
+          this.tone(783.99, 0.14, 'sine', 0.15, 0.07);
+        };
+        SoundEngine.prototype.warning = function() {
+          this.tone(440, 0.09, 'triangle', 0, 0.06);
+          this.tone(369.99, 0.12, 'triangle', 0.09, 0.06);
+        };
+        SoundEngine.prototype.error = function() {
+          this.tone(235, 0.13, 'sawtooth', 0, 0.055);
+          this.tone(180, 0.17, 'sawtooth', 0.11, 0.055);
+        };
+        SoundEngine.prototype.setEnabled = function(val) {
+          this.enabled = Boolean(val);
+          localStorage.setItem(STORAGE_KEY, String(this.enabled));
+          if (this.enabled) this.click();
+          return this.enabled;
+        };
+
+        window.sfx = new SoundEngine();
+
+        document.addEventListener('click', function(e) {
+          if (e.target.closest('button, a.btn, a.quick-action-btn, a.nav-card, .menu a, label[for="main-drawer"]')) {
+            if (window.sfx) window.sfx.click();
+          }
+        });
+      })();
+
+      function syncSoundToggleUI() {
+        var btn = document.getElementById('soundToggleBtn');
+        var icon = document.getElementById('soundIcon');
+        var label = document.getElementById('soundLabel');
+        var on = Boolean(window.sfx && window.sfx.enabled);
+        if (btn) btn.setAttribute('aria-pressed', String(on));
+        if (icon) icon.textContent = on ? '🔊' : '🔇';
+        if (label) label.textContent = on ? 'SFX On' : 'SFX Off';
+      }
+
+      function toggleDashboardSound() {
+        if (!window.sfx) return;
+        window.sfx.setEnabled(!window.sfx.enabled);
+        syncSoundToggleUI();
+        safeToast(window.sfx.enabled ? 'Sound effects enabled' : 'Sound effects muted', 'info');
+      }
+
+      /* =========================================================================
+       * Safe Helpers & Dashboard Logic
+       * ========================================================================= */
+      var _rawDashboardData = { pos: [], vendors: [], items: [] };
       var _dashboardSummaryCache = null;
+
+      function safeEscHtml(str) {
+        if (typeof window.escHtml === 'function') return window.escHtml(str);
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function safeToast(msg, type) {
+        if (typeof window.showToast === 'function') {
+          window.showToast(msg, type || 'info');
+        } else {
+          console.log('[' + (type || 'info') + '] ' + msg);
+        }
+      }
+
+      function safeEmptyState(elId, title, desc, btnText, btnAction) {
+        if (typeof window.showEmptyState === 'function') {
+          window.showEmptyState(elId, title, desc, btnText, btnAction);
+          return;
+        }
+        var el = document.getElementById(elId);
+        if (!el) return;
+        el.innerHTML = ''
+          + '<div class="text-center py-6 px-3 text-slate-500">'
+          + '  <div class="font-semibold text-xs text-slate-700">' + safeEscHtml(title) + '</div>'
+          + '  <div class="text-[11px] mt-1">' + safeEscHtml(desc || '') + '</div>'
+          + (btnText
+              ? '  <button type="button" onclick="' + safeEscHtml(btnAction || '') + '" class="btn btn-xs btn-primary mt-2.5">' + safeEscHtml(btnText) + '</button>'
+              : '')
+          + '</div>';
+      }
 
       function parseDateSafe(value) {
         if (!value) return null;
-        var d = new Date(value);
-        if (!isNaN(d.getTime())) return d;
-        var parts = String(value).split(/[\/-]/);
-        if (parts.length === 3) {
-          var y = Number(parts[2]);
-          var m = Number(parts[1]);
-          var day = Number(parts[0]);
-          var d2 = new Date(y, m - 1, day);
-          if (!isNaN(d2.getTime())) return d2;
+        if (value instanceof Date && !isNaN(value.getTime())) return value;
+
+        var raw = String(value).trim();
+        // Handle DD/MM/YYYY or DD-MM-YYYY explicitly before Date() parses as MM/DD/YYYY
+        var dmyMatch = raw.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+        if (dmyMatch) {
+          var day = Number(dmyMatch[1]);
+          var month = Number(dmyMatch[2]);
+          var year = Number(dmyMatch[3]);
+          if (month >= 1 && month <= 12 && day >= 1 && day <= 31) {
+            var dtDmy = new Date(year, month - 1, day);
+            if (!isNaN(dtDmy.getTime())) return dtDmy;
+          }
         }
-        return null;
+
+        var d = new Date(raw);
+        return !isNaN(d.getTime()) ? d : null;
       }
 
       function toMoney(n) {
         var v = Number(n || 0);
+        if (!isFinite(v)) v = 0;
         return 'Rs ' + v.toLocaleString('en-IN', { maximumFractionDigits: 0 });
       }
 
       function safeItems(po) {
+        if (!po) return [];
         if (Array.isArray(po.items)) return po.items;
-        if (typeof po.items === 'string') {
+        if (typeof po.items === 'string' && po.items.trim()) {
           try {
             var parsed = JSON.parse(po.items);
             return Array.isArray(parsed) ? parsed : [];
@@ -345,6 +538,51 @@
           }
         }
         return [];
+      }
+
+      function getFilteredDataset(data) {
+        var basePos = Array.isArray(data.pos) ? data.pos.slice() : [];
+        var vendors = Array.isArray(data.vendors) ? data.vendors : [];
+        var items = Array.isArray(data.items) ? data.items : [];
+
+        var searchEl = document.getElementById('dashboardSearchInput');
+        var periodEl = document.getElementById('dashboardPeriodSelect');
+        var query = searchEl ? String(searchEl.value || '').trim().toLowerCase() : '';
+        var days = periodEl ? Number(periodEl.value || 0) : 0;
+
+        var cutoff = null;
+        if (days > 0) {
+          cutoff = new Date();
+          cutoff.setHours(0, 0, 0, 0);
+          cutoff.setDate(cutoff.getDate() - days);
+        }
+
+        var filteredPos = basePos.filter(function(po) {
+          if (cutoff) {
+            var d = parseDateSafe(po.po_date);
+            if (!d || d < cutoff) return false;
+          }
+          if (!query) return true;
+
+          var poNo = String(po.po_no || '').toLowerCase();
+          var vendor = String(po.vendor_name || '').toLowerCase();
+          var poDate = String(po.po_date || '').toLowerCase();
+          var lineMatch = safeItems(po).some(function(it) {
+            return String(it.desc || it.item_desc || it.item || '').toLowerCase().indexOf(query) !== -1;
+          });
+
+          return poNo.indexOf(query) !== -1 ||
+                 vendor.indexOf(query) !== -1 ||
+                 poDate.indexOf(query) !== -1 ||
+                 lineMatch;
+        });
+
+        return {
+          pos: filteredPos,
+          vendors: vendors,
+          items: items,
+          isFiltered: Boolean(query || days > 0)
+        };
       }
 
       function computeDashboardSummary(data) {
@@ -385,38 +623,45 @@
         for (var i = 5; i >= 0; i--) {
           var dt = new Date(curYear, curMonth - i, 1);
           var key = dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0');
-          months.push({ key: key, label: dt.toLocaleDateString('en-US', { month: 'short' }), amount: 0, count: 0 });
+          months.push({
+            key: key,
+            label: dt.toLocaleDateString('en-US', { month: 'short' }),
+            amount: 0,
+            count: 0
+          });
         }
 
         pos.forEach(function(po) {
           var amount = Number(po.total || 0);
+          if (!isFinite(amount)) amount = 0;
           totalPOValue += amount;
 
           var d = parseDateSafe(po.po_date);
           if (d) {
-            if (d.getMonth() === curMonth && d.getFullYear() === curYear) {
+            var y = d.getFullYear();
+            var mIdx = d.getMonth();
+            var mk = y + '-' + String(mIdx + 1).padStart(2, '0');
+
+            if (mIdx === curMonth && y === curYear) {
               monthPOs += 1;
               monthAmount += amount;
             }
-
-            if (d.getMonth() === prevMonth && d.getFullYear() === prevYear) {
+            if (mIdx === prevMonth && y === prevYear) {
               prevMonthPOs += 1;
               prevMonthAmount += amount;
             }
 
-            var monthKey = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
-            if (!monthMap[monthKey]) {
-              monthMap[monthKey] = {
-                key: monthKey,
+            if (!monthMap[mk]) {
+              monthMap[mk] = {
+                key: mk,
                 label: d.toLocaleDateString('en-US', { month: 'short', year: '2-digit' }),
                 amount: 0,
                 count: 0
               };
             }
-            monthMap[monthKey].amount += amount;
-            monthMap[monthKey].count += 1;
+            monthMap[mk].amount += amount;
+            monthMap[mk].count += 1;
 
-            var mk = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
             for (var k = 0; k < months.length; k++) {
               if (months[k].key === mk) {
                 months[k].amount += amount;
@@ -431,12 +676,11 @@
           vendorMap[vn].count += 1;
           vendorMap[vn].value += amount;
 
-          var poDate = parseDateSafe(po.po_date);
-          if (poDate) {
-            if (poDate.getMonth() === curMonth && poDate.getFullYear() === curYear) {
+          if (d) {
+            if (d.getMonth() === curMonth && d.getFullYear() === curYear) {
               currentMonthVendorSet[vn] = 1;
             }
-            if (poDate.getMonth() === prevMonth && poDate.getFullYear() === prevYear) {
+            if (d.getMonth() === prevMonth && d.getFullYear() === prevYear) {
               prevMonthVendorSet[vn] = 1;
             }
           }
@@ -444,9 +688,12 @@
           var lineItems = safeItems(po);
           lineItemsCount += lineItems.length;
           var splitAmount = lineItems.length ? (amount / lineItems.length) : amount;
+
           lineItems.forEach(function(it) {
-            var nm = String(it.desc || it.item_desc || 'Unnamed Item').trim() || 'Unnamed Item';
+            var nm = String(it.desc || it.item_desc || it.item || 'Unnamed Item').trim() || 'Unnamed Item';
             var qty = Number(it.qty || 0);
+            if (!isFinite(qty)) qty = 0;
+
             if (!itemMap[nm]) itemMap[nm] = { name: nm, qty: 0, count: 0 };
             itemMap[nm].qty += qty;
             itemMap[nm].count += 1;
@@ -454,20 +701,20 @@
             var nmKey = nm.toLowerCase();
             var cat = itemCategoryLookup[nmKey] || itemCategoryLookup[nmKey.replace(/\s+/g, ' ')] || 'Uncategorized';
             if (cat === 'Uncategorized') {
-              if (/electrical|wire|cable|switch|mcb|panel|light|contactor|relay/.test(nmKey)) cat = 'Electrical';
-              else if (/generator|dg|filter|alternator|engine|belt|radiator|starter|battery/.test(nmKey)) cat = 'Generator Parts';
-              else if (/service|maintenance|repair|oil|labour|labor/.test(nmKey)) cat = 'Maintenance';
-              else if (/tool|drill|spanner|wrench|tester|meter/.test(nmKey)) cat = 'Tools';
+              if (/electrical|wire|cable|switch|mcb|panel|light|contactor|relay|busbar|breaker/.test(nmKey)) cat = 'Electrical';
+              else if (/generator|dg|filter|alternator|engine|belt|radiator|starter|battery|avr/.test(nmKey)) cat = 'Generator Parts';
+              else if (/service|maintenance|repair|oil|labour|labor|amc|commissioning/.test(nmKey)) cat = 'Maintenance';
+              else if (/tool|drill|spanner|wrench|tester|meter|crimping/.test(nmKey)) cat = 'Tools';
             }
             if (!categoryMap[cat]) categoryMap[cat] = { label: cat, amount: 0, count: 0 };
             categoryMap[cat].amount += splitAmount;
             categoryMap[cat].count += 1;
 
-            if (poDate) {
-              if (poDate.getMonth() === curMonth && poDate.getFullYear() === curYear) {
+            if (d) {
+              if (d.getMonth() === curMonth && d.getFullYear() === curYear) {
                 currentMonthItemSet[nm] = 1;
               }
-              if (poDate.getMonth() === prevMonth && poDate.getFullYear() === prevYear) {
+              if (d.getMonth() === prevMonth && d.getFullYear() === prevYear) {
                 prevMonthItemSet[nm] = 1;
               }
             }
@@ -487,16 +734,19 @@
 
         var categorySeries = Object.keys(categoryMap)
           .map(function(k) { return categoryMap[k]; })
+          .filter(function(c) { return Number(c.amount || 0) > 0; })
           .sort(function(a, b) { return b.amount - a.amount; })
-          .slice(0, 6);
+          .slice(0, 5);
 
-        var topVendors = Object.keys(vendorMap).map(function(k) { return vendorMap[k]; }).sort(function(a, b) {
-          return b.value - a.value;
-        }).slice(0, 5);
+        var topVendors = Object.keys(vendorMap)
+          .map(function(k) { return vendorMap[k]; })
+          .sort(function(a, b) { return b.value - a.value; })
+          .slice(0, 5);
 
-        var topItems = Object.keys(itemMap).map(function(k) { return itemMap[k]; }).sort(function(a, b) {
-          return b.qty - a.qty;
-        }).slice(0, 5);
+        var topItems = Object.keys(itemMap)
+          .map(function(k) { return itemMap[k]; })
+          .sort(function(a, b) { return b.qty - a.qty; })
+          .slice(0, 5);
 
         var recent = pos.slice().sort(function(a, b) {
           var ad = parseDateSafe(a.po_date);
@@ -510,6 +760,7 @@
           pos: pos,
           vendors: vendors,
           items: items,
+          isFiltered: Boolean(data.isFiltered),
           totalPOValue: totalPOValue,
           avgPOValue: pos.length ? (totalPOValue / pos.length) : 0,
           monthPOs: monthPOs,
@@ -537,11 +788,7 @@
         });
 
         if (monthly.length >= 3) {
-          return {
-            rows: monthly.slice(-6),
-            subtitle: 'Last 6 months with data',
-            unit: 'month'
-          };
+          return { rows: monthly.slice(-6), subtitle: 'Last 6 months with data', unit: 'month' };
         }
 
         var yearlyMap = {};
@@ -560,25 +807,17 @@
           .filter(function(y) { return Number(y.amount || 0) > 0; });
 
         if (yearly.length) {
-          return {
-            rows: yearly.slice(-6),
-            subtitle: 'Yearly spend',
-            unit: 'year'
-          };
+          return { rows: yearly.slice(-6), subtitle: 'Yearly spend', unit: 'year' };
         }
 
-        return {
-          rows: summary.months || [],
-          subtitle: 'Last 6 months',
-          unit: 'month'
-        };
+        return { rows: summary.months || [], subtitle: 'Last 6 months', unit: 'month' };
       }
 
       function renderInsightRows(elId, rows, valueFormatter) {
         var el = document.getElementById(elId);
         if (!el) return;
-        if (!rows.length) {
-          showEmptyState(elId, 'No insights yet', 'Add purchase orders to unlock ranked insights by vendors and items.');
+        if (!rows || !rows.length) {
+          safeEmptyState(elId, 'No insights yet', 'Add or match purchase orders to see ranked insights.');
           return;
         }
         el.innerHTML = rows.map(function(r, idx) {
@@ -590,13 +829,13 @@
             return ''
               + '<div class="insight-row insight-row-vendor">'
               + '  <div class="insight-left">'
-              + '    <div class="name">' + escHtml(r.name) + '</div>'
-              + '    <div class="meta">POs: ' + (r.count || 0) + '</div>'
+              + '    <div class="name text-xs">' + safeEscHtml(r.name) + '</div>'
+              + '    <div class="meta text-[11px]">POs: ' + (r.count || 0) + '</div>'
               + '    <div class="vendor-progress" aria-hidden="true"><span style="width:' + percent + '%"></span></div>'
               + '  </div>'
               + '  <div class="insight-right">'
-              + '    <div class="name value">' + valueFormatter(r) + '</div>'
-              + '    <div class="meta">Rank #' + (idx + 1) + '</div>'
+              + '    <div class="name value text-xs">' + valueFormatter(r) + '</div>'
+              + '    <div class="meta text-[11px]">Rank #' + (idx + 1) + '</div>'
               + '  </div>'
               + '</div>';
           }
@@ -604,12 +843,38 @@
           return ''
             + '<div class="insight-row">'
             + '  <div>'
-            + '    <div class="name">' + escHtml(r.name) + '</div>'
-            + '    <div class="meta">POs: ' + (r.count || 0) + '</div>'
+            + '    <div class="name text-xs">' + safeEscHtml(r.name) + '</div>'
+            + '    <div class="meta text-[11px]">POs: ' + (r.count || 0) + '</div>'
             + '  </div>'
             + '  <div class="text-right">'
-            + '    <div class="name">' + valueFormatter(r) + '</div>'
-            + '    <div class="meta">Rank #' + (idx + 1) + '</div>'
+            + '    <div class="name text-xs">' + valueFormatter(r) + '</div>'
+            + '    <div class="meta text-[11px]">Rank #' + (idx + 1) + '</div>'
+            + '  </div>'
+            + '</div>';
+        }).join('');
+      }
+
+      function renderCategoryRows(summary) {
+        var el = document.getElementById('dashboardCategories');
+        if (!el) return;
+        var cats = summary.categorySeries || [];
+        if (!cats.length) {
+          safeEmptyState(el.id, 'No category data', 'Line items will group into categories automatically.');
+          return;
+        }
+        var maxAmt = cats.reduce(function(mx, c) { return Math.max(mx, Number(c.amount || 0)); }, 0);
+        el.innerHTML = cats.map(function(c) {
+          var pct = maxAmt ? Math.round((Number(c.amount || 0) / maxAmt) * 100) : 0;
+          return ''
+            + '<div class="insight-row insight-row-vendor">'
+            + '  <div class="insight-left">'
+            + '    <div class="name text-xs">' + safeEscHtml(c.label) + '</div>'
+            + '    <div class="meta text-[11px]">Lines: ' + (c.count || 0) + '</div>'
+            + '    <div class="vendor-progress" aria-hidden="true"><span style="width:' + pct + '%"></span></div>'
+            + '  </div>'
+            + '  <div class="insight-right">'
+            + '    <div class="name value text-xs">' + toMoney(c.amount) + '</div>'
+            + '    <div class="meta text-[11px]">' + pct + '% of top</div>'
             + '  </div>'
             + '</div>';
         }).join('');
@@ -619,7 +884,7 @@
         var el = document.getElementById('dashboardTrendBars');
         if (!el) return;
         if (!summary.months || !summary.months.length) {
-          showEmptyState('dashboardTrendBars', 'No spend trend available', 'Create your first PO to begin tracking monthly spend.', 'Create PO', "window.location.href='pages/add-po.html'");
+          safeEmptyState('dashboardTrendBars', 'No spend trend available', 'Create your first PO to track spend.', 'Create PO', "window.location.href='pages/add-po.html'");
           return;
         }
 
@@ -630,11 +895,10 @@
         var max = 0;
         trend.rows.forEach(function(m) { if (m.amount > max) max = m.amount; });
         if (!max) {
-          showEmptyState('dashboardTrendBars', 'No spend trend available', 'There are no PO values in the selected months yet.', 'Create PO', "window.location.href='pages/add-po.html'");
+          safeEmptyState('dashboardTrendBars', 'No spend trend available', 'No PO values in the selected range yet.', 'Create PO', "window.location.href='pages/add-po.html'");
           return;
         }
 
-        // Keep a stable 6-column chart so sparse datasets never create a single oversized bar.
         var chartRows = trend.rows.slice(-6);
         if (chartRows.length < 6) {
           var fillers = new Array(6 - chartRows.length).fill(0).map(function() {
@@ -656,9 +920,9 @@
           var h = Math.max(8, Math.round((m.amount / max) * 130));
           return ''
             + '<div class="trend-col trend-col-' + trend.unit + '">'
-            + '  <div class="amount">' + toMoney(m.amount) + '</div>'
+            + '  <div class="amount text-[11px]">' + toMoney(m.amount) + '</div>'
             + '  <div class="bar" style="height:' + h + 'px"></div>'
-            + '  <div class="month" title="' + escHtml(m.label) + '">' + escHtml(m.label) + '</div>'
+            + '  <div class="month text-[11px]" title="' + safeEscHtml(m.label) + '">' + safeEscHtml(m.label) + '</div>'
             + '</div>';
         }).join('');
       }
@@ -686,24 +950,30 @@
 
       function renderRecentPOs(summary) {
         var el = document.getElementById('dashboardRecentPOs');
+        var sub = document.getElementById('dashboardRecentSubtitle');
+        if (sub) {
+          sub.textContent = summary.isFiltered
+            ? ('Showing up to 6 matching POs (' + summary.pos.length + ' matched)')
+            : 'Latest 6 entries';
+        }
         if (!el) return;
         if (!summary.recent.length) {
-          showEmptyState('dashboardRecentPOs', 'No recent purchase orders', 'Recent activity appears here once POs are created.', 'Create PO', "window.location.href='pages/add-po.html'");
+          safeEmptyState('dashboardRecentPOs', 'No matching purchase orders', 'Try clearing your search/period filter or create a new PO.', 'Create PO', "window.location.href='pages/add-po.html'");
           return;
         }
 
         var html = ''
-          + '<table class="table table-zebra table-compact w-full">'
+          + '<table class="table table-zebra table-xs w-full">'
           + '<thead><tr><th>PO No</th><th>Date</th><th>Vendor</th><th class="text-right">Amount</th><th></th></tr></thead><tbody>';
 
         summary.recent.forEach(function(po) {
           var poNo = String(po.po_no || '').trim();
           html += '<tr>';
-          html += '<td class="font-semibold text-primary">' + escHtml(poNo || '-') + '</td>';
-          html += '<td>' + escHtml(po.po_date || '-') + '</td>';
-          html += '<td>' + escHtml(po.vendor_name || '-') + '</td>';
+          html += '<td class="font-semibold text-primary">' + safeEscHtml(poNo || '-') + '</td>';
+          html += '<td>' + safeEscHtml(po.po_date || '-') + '</td>';
+          html += '<td>' + safeEscHtml(po.vendor_name || '-') + '</td>';
           html += '<td class="text-right font-mono">' + toMoney(po.total || 0) + '</td>';
-          html += '<td><a class="btn btn-xs btn-outline" href="pages/po-view.html?id=' + encodeURIComponent(poNo) + '">View</a></td>';
+          html += '<td class="text-right"><a class="btn btn-xs btn-outline" href="pages/po-view.html?id=' + encodeURIComponent(poNo) + '">View</a></td>';
           html += '</tr>';
         });
 
@@ -714,6 +984,14 @@
       function renderDashboard(summary) {
         _dashboardSummaryCache = summary;
 
+        var badge = document.getElementById('dashboardLiveBadge');
+        if (badge) {
+          badge.textContent = summary.isFiltered ? 'Filtered' : 'Live';
+          badge.className = summary.isFiltered
+            ? 'badge badge-xs badge-warning hidden sm:inline-flex'
+            : 'badge badge-xs badge-success badge-outline hidden sm:inline-flex';
+        }
+
         document.getElementById('statPOs').textContent = summary.pos.length;
         document.getElementById('statVendors').textContent = summary.vendors.length;
         document.getElementById('statItems').textContent = summary.items.length;
@@ -722,28 +1000,28 @@
         var poTrend = formatTrendCount(summary.monthPOs, summary.prevMonthPOs, 'POs');
         var poTrendEl = document.getElementById('statPOsTrend');
         if (poTrendEl) {
-          poTrendEl.className = 'stat-card-trend ' + poTrend.cls;
+          poTrendEl.className = 'stat-card-trend text-[11px] ' + poTrend.cls;
           poTrendEl.textContent = poTrend.text;
         }
 
         var vendorTrend = formatTrendCount(summary.currentMonthActiveVendors, summary.prevMonthActiveVendors, 'vendors');
         var vendorTrendEl = document.getElementById('statVendorsTrend');
         if (vendorTrendEl) {
-          vendorTrendEl.className = 'stat-card-trend ' + vendorTrend.cls;
+          vendorTrendEl.className = 'stat-card-trend text-[11px] ' + vendorTrend.cls;
           vendorTrendEl.textContent = vendorTrend.text;
         }
 
         var itemsTrend = formatTrendCount(summary.currentMonthItems, summary.prevMonthItems, 'items');
         var itemsTrendEl = document.getElementById('statItemsTrend');
         if (itemsTrendEl) {
-          itemsTrendEl.className = 'stat-card-trend ' + itemsTrend.cls;
+          itemsTrendEl.className = 'stat-card-trend text-[11px] ' + itemsTrend.cls;
           itemsTrendEl.textContent = itemsTrend.text;
         }
 
         var valueTrend = formatTrendPercent(summary.monthAmount, summary.prevMonthAmount);
         var valueTrendEl = document.getElementById('statPOValueTrend');
         if (valueTrendEl) {
-          valueTrendEl.className = 'stat-card-trend ' + valueTrend.cls;
+          valueTrendEl.className = 'stat-card-trend text-[11px] ' + valueTrend.cls;
           valueTrendEl.textContent = valueTrend.text;
         }
 
@@ -760,13 +1038,28 @@
           hs.innerHTML = ''
             + '<div class="hero-stat"><div class="stat-label">PO Value</div><div class="stat-value">' + toMoney(summary.totalPOValue) + '</div></div>'
             + '<div class="hero-stat"><div class="stat-label">This Month</div><div class="stat-value">' + summary.monthPOs + ' POs</div></div>'
-            + '<div class="hero-stat"><div class="stat-label">Top Vendor</div><div class="stat-value stat-value-vendor">' + escHtml(topVendorName) + '</div></div>';
+            + '<div class="hero-stat"><div class="stat-label">Top Vendor</div><div class="stat-value stat-value-vendor">' + safeEscHtml(topVendorName) + '</div></div>';
         }
 
         renderTrendBars(summary);
         renderInsightRows('dashboardTopVendors', summary.topVendors, function(r) { return toMoney(r.value); });
         renderInsightRows('dashboardTopItems', summary.topItems, function(r) { return Number(r.qty || 0).toLocaleString('en-IN') + ' qty'; });
+        renderCategoryRows(summary);
         renderRecentPOs(summary);
+      }
+
+      function applyDashboardFilters() {
+        var filtered = getFilteredDataset(_rawDashboardData);
+        renderDashboard(computeDashboardSummary(filtered));
+      }
+
+      function resetDashboardFilters() {
+        var searchEl = document.getElementById('dashboardSearchInput');
+        var periodEl = document.getElementById('dashboardPeriodSelect');
+        if (searchEl) searchEl.value = '';
+        if (periodEl) periodEl.value = 'all';
+        applyDashboardFilters();
+        safeToast('Filters reset', 'info');
       }
 
       function setDashboardDate() {
@@ -777,26 +1070,41 @@
         });
       }
 
-      function loadDashboardData() {
-        fetchAll(function(data) {
+      function loadDashboardData(playSuccessSound) {
+        if (typeof window.fetchAll !== 'function') {
+          var empty = computeDashboardSummary({ pos: [], vendors: [], items: [] });
+          renderDashboard(empty);
+          return;
+        }
+        window.fetchAll(function(data) {
           if (!data) {
-            var fallback = computeDashboardSummary({ pos: [], vendors: [], items: [] });
-            renderDashboard(fallback);
+            _rawDashboardData = { pos: [], vendors: [], items: [] };
+            renderDashboard(computeDashboardSummary(_rawDashboardData));
+            if (window.sfx) window.sfx.warning();
             return;
           }
-          renderDashboard(computeDashboardSummary(data));
+          _rawDashboardData = {
+            pos: Array.isArray(data.pos) ? data.pos : [],
+            vendors: Array.isArray(data.vendors) ? data.vendors : [],
+            items: Array.isArray(data.items) ? data.items : []
+          };
+          applyDashboardFilters();
+          if (playSuccessSound && window.sfx) window.sfx.success();
         });
       }
 
       function refreshDashboard() {
-        invalidateCache();
-        loadDashboardData();
-        showToast('Dashboard refreshed', 'info');
+        if (typeof window.invalidateCache === 'function') {
+          window.invalidateCache();
+        }
+        loadDashboardData(true);
+        safeToast('Dashboard refreshed', 'info');
       }
 
       function downloadDashboardSummaryCsv() {
         if (!_dashboardSummaryCache) {
-          showToast('Dashboard data is not ready yet.', 'warning');
+          if (window.sfx) window.sfx.warning();
+          safeToast('Dashboard data is not ready yet.', 'warning');
           return;
         }
         var s = _dashboardSummaryCache;
@@ -806,14 +1114,13 @@
           ['Total Vendors', s.vendors.length],
           ['Total Items', s.items.length],
           ['Total PO Value', s.totalPOValue],
-          ['Average PO Value', s.avgPOValue],
+          ['Average PO Value', Math.round(s.avgPOValue)],
           ['Current Month POs', s.monthPOs],
           ['Current Month Amount', s.monthAmount],
           ['Active Vendors', s.activeVendors],
           ['Line Items', s.lineItemsCount],
           [],
-          ['Top Vendors', ''],
-          ['Vendor', 'PO Value']
+          ['Top Vendors', 'PO Value'],
         ];
 
         s.topVendors.forEach(function(v) {
@@ -821,13 +1128,18 @@
         });
 
         rows.push([]);
-        rows.push(['Top Items', '']);
-        rows.push(['Item', 'Total Qty']);
+        rows.push(['Top Items', 'Total Qty']);
         s.topItems.forEach(function(it) {
           rows.push([it.name, it.qty]);
         });
 
-        var csv = rows.map(function(r) {
+        rows.push([]);
+        rows.push(['Recent POs', 'Date', 'Vendor', 'Amount']);
+        s.recent.forEach(function(po) {
+          rows.push([po.po_no || '', po.po_date || '', po.vendor_name || '', po.total || 0]);
+        });
+
+        var csv = '\uFEFF' + rows.map(function(r) {
           return r.map(function(cell) {
             var v = (cell === undefined || cell === null) ? '' : String(cell);
             return '"' + v.replace(/"/g, '""') + '"';
@@ -836,19 +1148,26 @@
 
         var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
         var a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
+        var url = URL.createObjectURL(blob);
+        a.href = url;
         a.download = 'dashboard-summary.csv';
         document.body.appendChild(a);
         a.click();
         a.remove();
-        setTimeout(function() { URL.revokeObjectURL(a.href); }, 1000);
+        setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+
+        if (window.sfx) window.sfx.success();
+        safeToast('Dashboard summary exported', 'success');
       }
 
-      window.onload = function() {
-        if (!initPageAuth()) return;
+      window.addEventListener('DOMContentLoaded', function() {
+        syncSoundToggleUI();
         setDashboardDate();
-        loadDashboardData();
-      };
+        if (typeof window.initPageAuth === 'function' && !window.initPageAuth()) {
+          return;
+        }
+        loadDashboardData(false);
+      });
     </script>
 </body>
 </html>
