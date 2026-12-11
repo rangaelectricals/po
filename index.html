@@ -370,9 +370,6 @@
 
     <script src="main.js"></script>
     <script>
-      /* =========================================================================
-       * Sound Effects Engine (Web Audio API - zero external audio dependencies)
-       * ========================================================================= */
       (function() {
         var STORAGE_KEY = 'po_manager_sfx_enabled';
         function SoundEngine() {
@@ -458,9 +455,6 @@
         safeToast(window.sfx.enabled ? 'Sound effects enabled' : 'Sound effects muted', 'info');
       }
 
-      /* =========================================================================
-       * Safe Helpers & Dashboard Logic
-       * ========================================================================= */
       var _rawDashboardData = { pos: [], vendors: [], items: [] };
       var _dashboardSummaryCache = null;
 
@@ -504,7 +498,6 @@
         if (value instanceof Date && !isNaN(value.getTime())) return value;
 
         var raw = String(value).trim();
-        // Handle DD/MM/YYYY or DD-MM-YYYY explicitly before Date() parses as MM/DD/YYYY
         var dmyMatch = raw.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
         if (dmyMatch) {
           var day = Number(dmyMatch[1]);
