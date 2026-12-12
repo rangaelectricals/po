@@ -1,14 +1,17 @@
 // ============================================================
-// Google Apps Script - PO Manager Backend (Fixed & Upgraded)
+// Google Apps Script - PO Manager Backend
 // ============================================================
 // SETUP INSTRUCTIONS:
-// 1. Go to https://script.google.com and open/create your project
+// 1. Go to https://script.google.com and create a new project
 // 2. Paste this entire code into Code.gs
-// 3. Replace SPREADSHEET_ID below with your Sheet ID (or bind directly to a Sheet)
-// 4. Run "setupSheets" once to create/verify all required sheets
-// 5. Deploy > Manage deployments > Edit (or New deployment) > Web app
+// 3. Create a Google Sheet and copy its ID from the URL
+//    (the long string between /d/ and /edit in the sheet URL)
+// 4. Replace the SPREADSHEET_ID below with your Sheet ID
+// 5. Run the "setupSheets" function once to create the required sheets
+// 6. Deploy > New deployment > Web app
 //    - Execute as: Me
 //    - Who has access: Anyone
+// 7. Copy the Web App URL and paste it into main.js as GOOGLE_SCRIPT_URL
 // ============================================================
 
 const SPREADSHEET_ID = 'YOUR_SPREADSHEET_ID_HERE';
@@ -19,20 +22,12 @@ const SHEET_VENDORS = 'Vendors';
 const SHEET_ITEMS = 'Items';
 const SHEET_USERS = 'Users';
 const SHEET_SETTINGS = 'Settings';
-const SHEET_AUDIT = 'AuditLog';
 
 // Cached spreadsheet reference — avoids repeated openById() calls per request
 function getSS_() {
-  if (!getSS_._ss) {
-    if (SPREADSHEET_ID && SPREADSHEET_ID !== 'YOUR_SPREADSHEET_ID_HERE') {
-      getSS_._ss = SpreadsheetApp.openById(SPREADSHEET_ID);
-    } else {
-      getSS_._ss = SpreadsheetApp.getActiveSpreadsheet();
-    }
-  }
+  if (!getSS_._ss) getSS_._ss = SpreadsheetApp.openById(SPREADSHEET_ID);
   return getSS_._ss;
 }
-
 function getSheet_(name) {
   return getSS_().getSheetByName(name);
 }
@@ -54,7 +49,6 @@ function setupSheets() {
       'terms', 'total', 'created_at'
     ]);
     poSheet.getRange(1, 1, 1, 17).setFontWeight('bold');
-    poSheet.setFrozenRows(1);
   }
 
   // Vendors sheet
@@ -63,7 +57,6 @@ function setupSheets() {
     vendorSheet = ss.insertSheet(SHEET_VENDORS);
     vendorSheet.appendRow(['name', 'address', 'gstin']);
     vendorSheet.getRange(1, 1, 1, 3).setFontWeight('bold');
-    vendorSheet.setFrozenRows(1);
   }
 
   // Items sheet
@@ -72,194 +65,124 @@ function setupSheets() {
     itemSheet = ss.insertSheet(SHEET_ITEMS);
     itemSheet.appendRow(['desc', 'uom', 'rate', 'default_qty']);
     itemSheet.getRange(1, 1, 1, 4).setFontWeight('bold');
-    itemSheet.setFrozenRows(1);
   }
 
-  // Users & Settings sheets
-  getUsersSheet();
-  getSettingsSheet_();
-  getAuditSheet_();
-
-  try {
-    SpreadsheetApp.getUi().alert('All sheets created and verified successfully!');
-  } catch (e) {
-    Logger.log('All sheets created and verified successfully!');
-  }
-}
-
-// ============================================================
-// AUDIT LOG HELPER
-// ============================================================
-function getAuditSheet_() {
-  const ss = getSS_();
-  let sheet = ss.getSheetByName(SHEET_AUDIT);
-  if (!sheet) {
-    sheet = ss.insertSheet(SHEET_AUDIT);
-    sheet.appendRow(['timestamp', 'action', 'target', 'details']);
-    sheet.getRange(1, 1, 1, 4).setFontWeight('bold');
-    sheet.setFrozenRows(1);
-  }
-  return sheet;
-}
-
-function logAudit_(action, target, details) {
-  try {
-    const sheet = getAuditSheet_();
-    sheet.appendRow([new Date(), action || '', target || '', details || '']);
-  } catch (e) {
-    // Non-blocking audit log
-  }
+  SpreadsheetApp.getUi().alert('Sheets created successfully!');
 }
 
 // ============================================================
 // WEB APP ENTRY POINTS
 // ============================================================
 function doGet(e) {
-  const action = (e && e.parameter && e.parameter.action) || '';
+  const action = (e.parameter && e.parameter.action) || '';
   let result;
 
-  try {
-    switch (action) {
-      case 'read':
-        result = readPOs();
-        break;
-      case 'read_vendors':
-        result = readVendors();
-        break;
-      case 'read_items':
-        result = readItems();
-        break;
-      case 'read_users':
-        result = readUsers();
-        break;
-      case 'read_all':
-        result = {
-          pos: readPOs(),
-          vendors: readVendors(),
-          items: readItems(),
-          settings: readSettings()
-        };
-        break;
-      case 'next_po_number':
-        result = getNextPONumber();
-        break;
-      case 'read_settings':
-        result = readSettings();
-        break;
-      case 'backup_all':
-        result = {
-          success: true,
-          exported_at: new Date().toISOString(),
-          pos: readPOs(),
-          vendors: readVendors(),
-          items: readItems(),
-          settings: readSettings()
-        };
-        break;
-      case 'ping':
-        result = { success: true, status: 'ok', timestamp: new Date().toISOString() };
-        break;
-      default:
-        result = { success: false, error: 'Unknown action: ' + action };
-    }
-  } catch (err) {
-    result = { success: false, error: err.message };
+  switch (action) {
+    case 'read':
+      result = readPOs();
+      break;
+    case 'read_vendors':
+      result = readVendors();
+      break;
+    case 'read_items':
+      result = readItems();
+      break;
+    case 'read_users':
+      result = readUsers();
+      break;
+    case 'read_all':
+      result = { pos: readPOs(), vendors: readVendors(), items: readItems() };
+      break;
+    case 'next_po_number':
+      result = getNextPONumber();
+      break;
+    case 'read_settings':
+      result = readSettings();
+      break;
+    default:
+      result = { error: 'Unknown action: ' + action };
   }
 
-  return jsonResponse(result);
+  return ContentService
+    .createTextOutput(JSON.stringify(result))
+    .setMimeType(ContentService.MimeType.JSON);
 }
 
 function doPost(e) {
   let body;
   try {
-    const raw = (e && e.postData) ? e.postData.contents : '';
+    const raw = e.postData ? e.postData.contents : '';
     body = JSON.parse(raw);
   } catch (err) {
     return jsonResponse({ success: false, error: 'Invalid JSON: ' + err.message });
   }
 
-  const lock = LockService.getScriptLock();
-  try {
-    lock.waitLock(15000);
-  } catch (lockErr) {
-    return jsonResponse({ success: false, error: 'Server is busy, please retry in a moment.' });
+  const action = body.action || '';
+  let result;
+
+  switch (action) {
+    // --- PO ---
+    case 'create':
+      result = createPO(body);
+      break;
+    case 'update':
+      result = updatePO(body);
+      break;
+    case 'delete':
+      result = deletePO(body);
+      break;
+
+    // --- VENDORS ---
+    case 'add_vendor':
+      result = addVendor(body);
+      break;
+    case 'update_vendor':
+      result = updateVendor(body);
+      break;
+    case 'delete_vendor':
+      result = deleteVendor(body);
+      break;
+    case 'bulk_upsert_vendors':
+      result = bulkUpsertVendors(body.rows || []);
+      break;
+
+    // --- ITEMS ---
+    case 'add_item':
+      result = addItem(body);
+      break;
+    case 'update_item':
+      result = updateItem(body);
+      break;
+    case 'delete_item':
+      result = deleteItem(body);
+      break;
+    case 'bulk_upsert_items':
+      result = bulkUpsertItems(body.rows || []);
+      break;
+
+    // --- BULK POs ---
+    case 'bulk_upsert_pos':
+      result = bulkUpsertPOs(body.rows || []);
+      break;
+
+    // --- USERS ---
+    case 'save_users':
+      result = saveUsers(body.users || []);
+      break;
+
+    // --- SETTINGS ---
+    case 'save_setting':
+      result = saveSetting(body.key, body.value);
+      break;
+    case 'save_settings_bulk':
+      result = saveSettingsBulk(body.settings || {});
+      break;
+
+    default:
+      result = { success: false, error: 'Unknown action: ' + action };
   }
 
-  try {
-    const action = body.action || '';
-    let result;
-
-    switch (action) {
-      // --- PO ---
-      case 'create':
-        result = createPO(body);
-        break;
-      case 'update':
-        result = updatePO(body);
-        break;
-      case 'delete':
-        result = deletePO(body);
-        break;
-      case 'duplicate_po':
-        result = duplicatePO(body);
-        break;
-
-      // --- VENDORS ---
-      case 'add_vendor':
-        result = addVendor(body);
-        break;
-      case 'update_vendor':
-        result = updateVendor(body);
-        break;
-      case 'delete_vendor':
-        result = deleteVendor(body);
-        break;
-      case 'bulk_upsert_vendors':
-        result = bulkUpsertVendors(body.rows || []);
-        break;
-
-      // --- ITEMS ---
-      case 'add_item':
-        result = addItem(body);
-        break;
-      case 'update_item':
-        result = updateItem(body);
-        break;
-      case 'delete_item':
-        result = deleteItem(body);
-        break;
-      case 'bulk_upsert_items':
-        result = bulkUpsertItems(body.rows || []);
-        break;
-
-      // --- BULK POs ---
-      case 'bulk_upsert_pos':
-        result = bulkUpsertPOs(body.rows || []);
-        break;
-
-      // --- USERS ---
-      case 'save_users':
-        result = saveUsers(body.users || []);
-        break;
-
-      // --- SETTINGS ---
-      case 'save_setting':
-        result = saveSetting(body.key, body.value);
-        break;
-      case 'save_settings_bulk':
-        result = saveSettingsBulk(body.settings || {});
-        break;
-
-      default:
-        result = { success: false, error: 'Unknown action: ' + action };
-    }
-
-    return jsonResponse(result);
-  } catch (err) {
-    return jsonResponse({ success: false, error: err.message });
-  } finally {
-    lock.releaseLock();
-  }
+  return jsonResponse(result);
 }
 
 function jsonResponse(data) {
@@ -269,9 +192,10 @@ function jsonResponse(data) {
 }
 
 // ============================================================
-// AUTO PO NUMBER GENERATION — Format: PREFIX/EO/001
+// AUTO PO NUMBER GENERATION  —  Format: PREFIX/EO/001
 // ============================================================
 function getNextPONumber() {
+  // Read prefix and start-seq from Settings
   let poPrefix = 'RE';
   let startSeq = 1;
   try {
@@ -279,18 +203,19 @@ function getNextPONumber() {
     if (settings.po_prefix && String(settings.po_prefix).trim()) {
       poPrefix = String(settings.po_prefix).trim();
     }
-    if (settings.po_start_seq !== undefined && settings.po_start_seq !== '') {
+    if (settings.po_start_seq) {
       const parsed = parseInt(String(settings.po_start_seq), 10);
       if (!isNaN(parsed) && parsed >= 1) startSeq = parsed;
     }
-  } catch (e) {}
+  } catch(e) {}
 
-  const prefix = poPrefix + '/EO/';
+  const prefix = poPrefix + '/EO/';     // e.g. RE/EO/
+
+  // Scan ALL existing POs for the highest global sequence matching this prefix
   const sheet = getSheet_(SHEET_PO);
   let maxSeq = 0;
-
   if (sheet && sheet.getLastRow() > 1) {
-    const poNos = sheet.getRange(2, 2, sheet.getLastRow() - 1, 1).getValues();
+    const poNos = sheet.getRange(2, 2, sheet.getLastRow() - 1, 1).getValues(); // col B = po_no
     poNos.forEach(function(row) {
       const val = String(row[0] || '').trim();
       if (val.indexOf(prefix) === 0) {
@@ -301,6 +226,7 @@ function getNextPONumber() {
     });
   }
 
+  // Next = max existing + 1, but at least startSeq
   const nextNum = Math.max(maxSeq + 1, startSeq);
   const nextSeq = String(nextNum).padStart(3, '0');
   return { success: true, po_no: prefix + nextSeq, seq: nextNum };
@@ -309,234 +235,140 @@ function getNextPONumber() {
 // ============================================================
 // PURCHASE ORDERS
 // ============================================================
-function normalizeItems_(rawItems) {
-  let list = [];
-  if (Array.isArray(rawItems)) {
-    list = rawItems;
-  } else if (typeof rawItems === 'string' && rawItems.trim()) {
-    try {
-      const parsed = JSON.parse(rawItems);
-      if (Array.isArray(parsed)) list = parsed;
-    } catch (e) {
-      list = [];
-    }
-  }
-  return list.map(function(it) {
-    const qty = parseFloat(it && it.qty) || 0;
-    const rate = parseFloat(it && it.rate) || 0;
-    const lineTotal = (it && it.total !== undefined && it.total !== '')
-      ? (parseFloat(it.total) || 0)
-      : Math.round(qty * rate * 100) / 100;
-    return {
-      desc: String((it && (it.desc || it.item_desc)) || '').trim(),
-      uom: String((it && it.uom) || 'NOS').trim(),
-      qty: qty,
-      rate: rate,
-      total: lineTotal
-    };
-  });
-}
-
-function calcGrandTotal_(items, transport, cgstPct, sgstPct) {
-  const itemTotal = (items || []).reduce(function(sum, item) {
-    return sum + (parseFloat(item.total) || 0);
-  }, 0);
-  const subtotal = itemTotal + (parseFloat(transport) || 0);
-  const cgstAmt = Math.round(subtotal * (parseFloat(cgstPct) || 0) / 100);
-  const sgstAmt = Math.round(subtotal * (parseFloat(sgstPct) || 0) / 100);
-  return subtotal + cgstAmt + sgstAmt;
-}
-
 function readPOs() {
   const sheet = getSheet_(SHEET_PO);
   if (!sheet) return [];
   const rows = sheet.getDataRange().getValues();
   if (rows.length <= 1) return [];
 
-  const tz = Session.getScriptTimeZone();
   const headers = rows[0];
   const data = [];
-
   for (let i = 1; i < rows.length; i++) {
     const obj = {};
-    headers.forEach(function(h, idx) {
+    headers.forEach((h, idx) => {
       let val = rows[i][idx];
-      if (h === 'items') {
-        if (typeof val === 'string' && val.trim().startsWith('[')) {
-          try { val = JSON.parse(val); } catch (e) { val = []; }
-        } else if (!Array.isArray(val)) {
-          val = [];
-        }
+      // Parse items JSON string back to array
+      if (h === 'items' && typeof val === 'string' && val.startsWith('[')) {
+        try { val = JSON.parse(val); } catch (e) { /* keep as string */ }
       }
-      if ((h === 'po_date' || h === 'event_date' || h === 'created_at') && val instanceof Date) {
-        val = Utilities.formatDate(val, tz, 'yyyy-MM-dd');
+      // Format date values
+      if ((h === 'po_date' || h === 'created_at') && val instanceof Date) {
+        val = Utilities.formatDate(val, Session.getScriptTimeZone(), 'yyyy-MM-dd');
       }
+      // Ensure po_no and po_id are always strings
       if ((h === 'po_no' || h === 'po_id') && val !== '' && val != null) {
         val = String(val).trim();
       }
       obj[h] = val;
     });
-    if (obj.po_id || obj.po_no) {
-      data.push(obj);
-    }
+    data.push(obj);
   }
   return data;
 }
 
 function createPO(body) {
   const sheet = getSheet_(SHEET_PO);
-  if (!sheet) return { success: false, error: 'PurchaseOrders sheet not found' };
-
-  let poNo = String(body.po_no || '').trim();
-  if (!poNo) {
-    poNo = getNextPONumber().po_no;
-  }
-
-  // Prevent duplicate po_no
-  const existing = sheet.getDataRange().getValues();
-  const headers = existing[0] || [];
-  const poNoCol = headers.indexOf('po_no');
-  for (let i = 1; i < existing.length; i++) {
-    if (String(existing[i][poNoCol] || '').trim().toLowerCase() === poNo.toLowerCase()) {
-      return { success: false, error: 'PO Number "' + poNo + '" already exists' };
-    }
-  }
+  if (!sheet) return { success: false, error: 'Sheet not found' };
 
   const poId = Utilities.getUuid();
-  const items = normalizeItems_(body.items);
+  const items = body.items || [];
+  const itemsJson = JSON.stringify(items);
+
+  // Calculate grand total
+  const itemsTotal = items.reduce((sum, item) => sum + (parseFloat(item.total) || 0), 0);
   const transport = parseFloat(body.transport) || 0;
+  const subtotal = itemsTotal + transport;
   const cgstPct = parseFloat(body.cgst_percent) || 0;
   const sgstPct = parseFloat(body.sgst_percent) || 0;
-  const grandTotal = calcGrandTotal_(items, transport, cgstPct, sgstPct);
+  const cgstAmt = Math.round(subtotal * cgstPct / 100);
+  const sgstAmt = Math.round(subtotal * sgstPct / 100);
+  const grandTotal = subtotal + cgstAmt + sgstAmt;
 
   sheet.appendRow([
     poId,
-    poNo,
-    String(body.po_date || '').trim(),
-    String(body.vendor_name || '').trim(),
-    String(body.vendor_address || '').trim(),
-    String(body.vendor_gstin || '').trim(),
-    String(body.client_name || '').trim(),
-    String(body.event_name || '').trim(),
-    String(body.event_location || '').trim(),
-    String(body.event_date || '').trim(),
-    JSON.stringify(items),
+    body.po_no || '',
+    body.po_date || '',
+    body.vendor_name || '',
+    body.vendor_address || '',
+    body.vendor_gstin || '',
+    body.client_name || '',
+    body.event_name || '',
+    body.event_location || '',
+    body.event_date || '',
+    itemsJson,
     transport,
     cgstPct,
     sgstPct,
-    String(body.terms || '').trim(),
+    body.terms || '',
     grandTotal,
     new Date()
   ]);
 
-  logAudit_('create_po', poNo, 'Vendor: ' + (body.vendor_name || '') + ', Total: ' + grandTotal);
-  return { success: true, po_id: poId, po_no: poNo, total: grandTotal };
+  return { success: true, po_id: poId };
 }
 
 function updatePO(body) {
   const sheet = getSheet_(SHEET_PO);
-  if (!sheet) return { success: false, error: 'PurchaseOrders sheet not found' };
+  if (!sheet) return { success: false, error: 'Sheet not found' };
 
   const rows = sheet.getDataRange().getValues();
   const headers = rows[0];
   const poIdCol = headers.indexOf('po_id');
   const poNoCol = headers.indexOf('po_no');
 
+  // Find the row by po_id or po_no
   let rowIndex = -1;
   for (let i = 1; i < rows.length; i++) {
-    const rowId = String(rows[i][poIdCol] || '').trim();
-    const rowNo = String(rows[i][poNoCol] || '').trim();
     if (
-      (body.po_id && rowId === String(body.po_id).trim()) ||
-      (!body.po_id && body.po_no && rowNo === String(body.po_no).trim())
+      (body.po_id && rows[i][poIdCol] === body.po_id) ||
+      (body.po_no && rows[i][poNoCol] === body.po_no)
     ) {
-      rowIndex = i + 1;
+      rowIndex = i + 1; // 1-indexed for sheet
       break;
     }
   }
 
   if (rowIndex === -1) return { success: false, error: 'PO not found' };
 
-  const newPoNo = String(body.po_no || rows[rowIndex - 1][poNoCol] || '').trim();
-  for (let i = 1; i < rows.length; i++) {
-    if (i === rowIndex - 1) continue;
-    if (String(rows[i][poNoCol] || '').trim().toLowerCase() === newPoNo.toLowerCase()) {
-      return { success: false, error: 'Another PO already uses PO Number "' + newPoNo + '"' };
-    }
-  }
-
-  const items = normalizeItems_(body.items);
+  const items = body.items || [];
+  const itemsJson = JSON.stringify(items);
+  const itemsTotal = items.reduce((sum, item) => sum + (parseFloat(item.total) || 0), 0);
   const transport = parseFloat(body.transport) || 0;
+  const subtotal = itemsTotal + transport;
   const cgstPct = parseFloat(body.cgst_percent) || 0;
   const sgstPct = parseFloat(body.sgst_percent) || 0;
-  const grandTotal = calcGrandTotal_(items, transport, cgstPct, sgstPct);
+  const cgstAmt = Math.round(subtotal * cgstPct / 100);
+  const sgstAmt = Math.round(subtotal * sgstPct / 100);
+  const grandTotal = subtotal + cgstAmt + sgstAmt;
 
+  // Update columns (keep po_id and created_at unchanged)
   const updatedRow = [
-    rows[rowIndex - 1][poIdCol],
-    newPoNo,
-    String(body.po_date || '').trim(),
-    String(body.vendor_name || '').trim(),
-    String(body.vendor_address || '').trim(),
-    String(body.vendor_gstin || '').trim(),
-    String(body.client_name || '').trim(),
-    String(body.event_name || '').trim(),
-    String(body.event_location || '').trim(),
-    String(body.event_date || '').trim(),
-    JSON.stringify(items),
+    rows[rowIndex - 1][poIdCol],   // po_id (unchanged)
+    body.po_no || '',
+    body.po_date || '',
+    body.vendor_name || '',
+    body.vendor_address || '',
+    body.vendor_gstin || '',
+    body.client_name || '',
+    body.event_name || '',
+    body.event_location || '',
+    body.event_date || '',
+    itemsJson,
     transport,
     cgstPct,
     sgstPct,
-    String(body.terms || '').trim(),
+    body.terms || '',
     grandTotal,
-    rows[rowIndex - 1][headers.indexOf('created_at')]
+    rows[rowIndex - 1][headers.indexOf('created_at')] // created_at (unchanged)
   ];
 
   sheet.getRange(rowIndex, 1, 1, updatedRow.length).setValues([updatedRow]);
-  logAudit_('update_po', newPoNo, 'Total: ' + grandTotal);
-  return { success: true, po_no: newPoNo, total: grandTotal };
-}
-
-function duplicatePO(body) {
-  const sheet = getSheet_(SHEET_PO);
-  if (!sheet) return { success: false, error: 'PurchaseOrders sheet not found' };
-
-  const rows = sheet.getDataRange().getValues();
-  const headers = rows[0];
-  const poIdCol = headers.indexOf('po_id');
-  const poNoCol = headers.indexOf('po_no');
-
-  let sourceRow = null;
-  for (let i = 1; i < rows.length; i++) {
-    const rowId = String(rows[i][poIdCol] || '').trim();
-    const rowNo = String(rows[i][poNoCol] || '').trim();
-    if (
-      (body.po_id && rowId === String(body.po_id).trim()) ||
-      (body.po_no && rowNo === String(body.po_no).trim())
-    ) {
-      sourceRow = rows[i].slice();
-      break;
-    }
-  }
-
-  if (!sourceRow) return { success: false, error: 'Source PO not found' };
-
-  const newPoId = Utilities.getUuid();
-  const newPoNo = getNextPONumber().po_no;
-  const todayStr = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd');
-
-  sourceRow[poIdCol] = newPoId;
-  sourceRow[poNoCol] = newPoNo;
-  sourceRow[headers.indexOf('po_date')] = todayStr;
-  sourceRow[headers.indexOf('created_at')] = new Date();
-
-  sheet.appendRow(sourceRow);
-  logAudit_('duplicate_po', newPoNo, 'Cloned from ' + (body.po_no || body.po_id));
-  return { success: true, po_id: newPoId, po_no: newPoNo };
+  return { success: true };
 }
 
 function deletePO(body) {
   const sheet = getSheet_(SHEET_PO);
-  if (!sheet) return { success: false, error: 'PurchaseOrders sheet not found' };
+  if (!sheet) return { success: false, error: 'Sheet not found' };
 
   const rows = sheet.getDataRange().getValues();
   const headers = rows[0];
@@ -544,14 +376,11 @@ function deletePO(body) {
   const poNoCol = headers.indexOf('po_no');
 
   for (let i = 1; i < rows.length; i++) {
-    const rowId = String(rows[i][poIdCol] || '').trim();
-    const rowNo = String(rows[i][poNoCol] || '').trim();
     if (
-      (body.po_id && rowId === String(body.po_id).trim()) ||
-      (body.po_no && rowNo === String(body.po_no).trim())
+      (body.po_id && rows[i][poIdCol] === body.po_id) ||
+      (body.po_no && rows[i][poNoCol] === body.po_no)
     ) {
       sheet.deleteRow(i + 1);
-      logAudit_('delete_po', rowNo || rowId, 'Deleted PO');
       return { success: true };
     }
   }
@@ -567,13 +396,13 @@ function readVendors() {
   const rows = sheet.getDataRange().getValues();
   if (rows.length <= 1) return [];
 
+  const headers = rows[0];
   const data = [];
   for (let i = 1; i < rows.length; i++) {
-    if (!rows[i][0] && !rows[i][1] && !rows[i][2]) continue;
     data.push({
-      name: String(rows[i][0] || '').trim(),
-      address: String(rows[i][1] || '').trim(),
-      gstin: String(rows[i][2] || '').trim()
+      name: rows[i][0] || '',
+      address: rows[i][1] || '',
+      gstin: rows[i][2] || ''
     });
   }
   return data;
@@ -581,52 +410,50 @@ function readVendors() {
 
 function addVendor(body) {
   const sheet = getSheet_(SHEET_VENDORS);
-  if (!sheet) return { success: false, error: 'Vendors sheet not found' };
+  if (!sheet) return { success: false, error: 'Sheet not found' };
 
-  const name = String(body.name || '').trim();
+  const name = (body.name || '').trim();
   if (!name) return { success: false, error: 'Vendor name is required' };
 
-  const address = String(body.address || '').trim();
-  const gstin = String(body.gstin || '').trim().toUpperCase();
+  const address = (body.address || '').trim();
+  const gstin = (body.gstin || '').trim();
 
+  // Check for duplicate
   const rows = sheet.getDataRange().getValues();
   for (let i = 1; i < rows.length; i++) {
-    if (String(rows[i][0] || '').trim().toLowerCase() === name.toLowerCase()) {
+    if (rows[i][0].toString().toLowerCase() === name.toLowerCase()) {
       return { success: false, error: 'Vendor already exists' };
     }
   }
 
   sheet.appendRow([name, address, gstin]);
-  logAudit_('add_vendor', name, gstin);
   return { success: true };
 }
 
 function deleteVendor(body) {
   const sheet = getSheet_(SHEET_VENDORS);
-  if (!sheet) return { success: false, error: 'Vendors sheet not found' };
+  if (!sheet) return { success: false, error: 'Sheet not found' };
 
-  const idx = parseInt(body.idx, 10);
+  const idx = parseInt(body.idx);
   if (isNaN(idx) || idx < 0) return { success: false, error: 'Invalid index' };
 
-  const rowToDelete = idx + 2;
+  const rowToDelete = idx + 2; // +1 for header, +1 for 1-indexed
   if (rowToDelete > sheet.getLastRow()) return { success: false, error: 'Index out of range' };
 
-  const deletedName = sheet.getRange(rowToDelete, 1).getValue();
   sheet.deleteRow(rowToDelete);
-  logAudit_('delete_vendor', String(deletedName || idx), 'Deleted vendor');
   return { success: true };
 }
 
 function updateVendor(body) {
   const sheet = getSheet_(SHEET_VENDORS);
-  if (!sheet) return { success: false, error: 'Vendors sheet not found' };
+  if (!sheet) return { success: false, error: 'Sheet not found' };
 
   const idx = parseInt(body.idx, 10);
   if (isNaN(idx) || idx < 0) return { success: false, error: 'Invalid index' };
 
   const name = String(body.name || '').trim();
   const address = String(body.address || '').trim();
-  const gstin = String(body.gstin || '').trim().toUpperCase();
+  const gstin = String(body.gstin || '').trim();
   if (!name) return { success: false, error: 'Vendor name is required' };
 
   const rowNum = idx + 2;
@@ -641,23 +468,21 @@ function updateVendor(body) {
   }
 
   sheet.getRange(rowNum, 1, 1, 3).setValues([[name, address, gstin]]);
-  logAudit_('update_vendor', name, gstin);
   return { success: true };
 }
 
 function bulkUpsertVendors(rows) {
   if (!Array.isArray(rows)) return { success: false, error: 'Invalid rows payload' };
   const sheet = getSheet_(SHEET_VENDORS);
-  if (!sheet) return { success: false, error: 'Vendors sheet not found' };
+  if (!sheet) return { success: false, error: 'Sheet not found' };
 
   const existing = readVendors();
   const indexByName = {};
   existing.forEach(function(v, i) {
     const key = String(v.name || '').trim().toLowerCase();
-    if (key) indexByName[key] = i;
+    if (key) indexByName[key] = i + 2;
   });
 
-  const merged = existing.map(function(v) { return [v.name, v.address, v.gstin]; });
   let added = 0;
   let updated = 0;
   let skipped = 0;
@@ -666,23 +491,20 @@ function bulkUpsertVendors(rows) {
     const name = String((r && r.name) || '').trim();
     if (!name) { skipped++; return; }
     const address = String((r && r.address) || '').trim();
-    const gstin = String((r && r.gstin) || '').trim().toUpperCase();
+    const gstin = String((r && r.gstin) || '').trim();
     const key = name.toLowerCase();
 
-    if (indexByName[key] !== undefined) {
-      merged[indexByName[key]] = [name, address, gstin];
+    if (indexByName[key]) {
+      sheet.getRange(indexByName[key], 1, 1, 3).setValues([[name, address, gstin]]);
       updated++;
     } else {
-      indexByName[key] = merged.length;
-      merged.push([name, address, gstin]);
+      sheet.appendRow([name, address, gstin]);
+      const newRow = sheet.getLastRow();
+      indexByName[key] = newRow;
       added++;
     }
   });
 
-  if (merged.length > 0) {
-    sheet.getRange(2, 1, merged.length, 3).setValues(merged);
-  }
-  logAudit_('bulk_upsert_vendors', 'Vendors', 'Added: ' + added + ', Updated: ' + updated);
   return { success: true, added: added, updated: updated, skipped: skipped };
 }
 
@@ -697,12 +519,11 @@ function readItems() {
 
   const data = [];
   for (let i = 1; i < rows.length; i++) {
-    if (!rows[i][0] && !rows[i][1]) continue;
     data.push({
-      desc: String(rows[i][0] || '').trim(),
-      uom: String(rows[i][1] || '').trim(),
-      rate: parseFloat(rows[i][2]) || 0,
-      default_qty: parseFloat(rows[i][3]) || 1
+      desc: rows[i][0],
+      uom: rows[i][1],
+      rate: rows[i][2],
+      default_qty: rows[i][3]
     });
   }
   return data;
@@ -710,39 +531,36 @@ function readItems() {
 
 function addItem(body) {
   const sheet = getSheet_(SHEET_ITEMS);
-  if (!sheet) return { success: false, error: 'Items sheet not found' };
+  if (!sheet) return { success: false, error: 'Sheet not found' };
 
-  const desc = String(body.desc || '').trim();
-  const uom = String(body.uom || '').trim();
+  const desc = (body.desc || '').trim();
+  const uom = (body.uom || '').trim();
   const rate = parseFloat(body.rate) || 0;
-  const default_qty = parseFloat(body.default_qty) || 1;
+  const default_qty = parseInt(body.default_qty) || 1;
 
   if (!desc || !uom) return { success: false, error: 'Description and UOM required' };
 
   sheet.appendRow([desc, uom, rate, default_qty]);
-  logAudit_('add_item', desc, uom + ' @ ' + rate);
   return { success: true };
 }
 
 function deleteItem(body) {
   const sheet = getSheet_(SHEET_ITEMS);
-  if (!sheet) return { success: false, error: 'Items sheet not found' };
+  if (!sheet) return { success: false, error: 'Sheet not found' };
 
-  const idx = parseInt(body.idx, 10);
+  const idx = parseInt(body.idx);
   if (isNaN(idx) || idx < 0) return { success: false, error: 'Invalid index' };
 
-  const rowToDelete = idx + 2;
+  const rowToDelete = idx + 2; // +1 for header, +1 for 1-indexed
   if (rowToDelete > sheet.getLastRow()) return { success: false, error: 'Index out of range' };
 
-  const deletedDesc = sheet.getRange(rowToDelete, 1).getValue();
   sheet.deleteRow(rowToDelete);
-  logAudit_('delete_item', String(deletedDesc || idx), 'Deleted item');
   return { success: true };
 }
 
 function updateItem(body) {
   const sheet = getSheet_(SHEET_ITEMS);
-  if (!sheet) return { success: false, error: 'Items sheet not found' };
+  if (!sheet) return { success: false, error: 'Sheet not found' };
 
   const idx = parseInt(body.idx, 10);
   if (isNaN(idx) || idx < 0) return { success: false, error: 'Invalid index' };
@@ -750,30 +568,28 @@ function updateItem(body) {
   const desc = String(body.desc || '').trim();
   const uom = String(body.uom || '').trim();
   const rate = parseFloat(body.rate) || 0;
-  const default_qty = parseFloat(body.default_qty) || 1;
+  const default_qty = parseInt(body.default_qty, 10) || 1;
   if (!desc || !uom) return { success: false, error: 'Description and UOM required' };
 
   const rowNum = idx + 2;
   if (rowNum > sheet.getLastRow()) return { success: false, error: 'Index out of range' };
 
   sheet.getRange(rowNum, 1, 1, 4).setValues([[desc, uom, rate, default_qty]]);
-  logAudit_('update_item', desc, uom + ' @ ' + rate);
   return { success: true };
 }
 
 function bulkUpsertItems(rows) {
   if (!Array.isArray(rows)) return { success: false, error: 'Invalid rows payload' };
   const sheet = getSheet_(SHEET_ITEMS);
-  if (!sheet) return { success: false, error: 'Items sheet not found' };
+  if (!sheet) return { success: false, error: 'Sheet not found' };
 
   const existing = readItems();
   const indexByKey = {};
   existing.forEach(function(it, i) {
     const key = (String(it.desc || '').trim() + '|' + String(it.uom || '').trim()).toLowerCase();
-    if (key !== '|') indexByKey[key] = i;
+    if (key !== '|') indexByKey[key] = i + 2;
   });
 
-  const merged = existing.map(function(it) { return [it.desc, it.uom, it.rate, it.default_qty]; });
   let added = 0;
   let updated = 0;
   let skipped = 0;
@@ -784,30 +600,37 @@ function bulkUpsertItems(rows) {
     if (!desc) { skipped++; return; }
 
     const rate = parseFloat((r && r.rate) || 0) || 0;
-    const defaultQty = parseFloat((r && r.default_qty) || 1) || 1;
+    const defaultQty = parseInt((r && r.default_qty), 10) || 1;
     const key = (desc + '|' + uom).toLowerCase();
 
-    if (indexByKey[key] !== undefined) {
-      merged[indexByKey[key]] = [desc, uom, rate, defaultQty];
+    if (indexByKey[key]) {
+      sheet.getRange(indexByKey[key], 1, 1, 4).setValues([[desc, uom, rate, defaultQty]]);
       updated++;
     } else {
-      indexByKey[key] = merged.length;
-      merged.push([desc, uom, rate, defaultQty]);
+      sheet.appendRow([desc, uom, rate, defaultQty]);
+      const newRow = sheet.getLastRow();
+      indexByKey[key] = newRow;
       added++;
     }
   });
 
-  if (merged.length > 0) {
-    sheet.getRange(2, 1, merged.length, 4).setValues(merged);
-  }
-  logAudit_('bulk_upsert_items', 'Items', 'Added: ' + added + ', Updated: ' + updated);
   return { success: true, added: added, updated: updated, skipped: skipped };
+}
+
+function calcGrandTotal_(items, transport, cgstPct, sgstPct) {
+  const itemTotal = (items || []).reduce(function(sum, item) {
+    return sum + (parseFloat(item.total) || 0);
+  }, 0);
+  const subtotal = itemTotal + (parseFloat(transport) || 0);
+  const cgstAmt = Math.round(subtotal * (parseFloat(cgstPct) || 0) / 100);
+  const sgstAmt = Math.round(subtotal * (parseFloat(sgstPct) || 0) / 100);
+  return subtotal + cgstAmt + sgstAmt;
 }
 
 function bulkUpsertPOs(rows) {
   if (!Array.isArray(rows)) return { success: false, error: 'Invalid rows payload' };
   const sheet = getSheet_(SHEET_PO);
-  if (!sheet) return { success: false, error: 'PurchaseOrders sheet not found' };
+  if (!sheet) return { success: false, error: 'Sheet not found' };
 
   const existingRows = sheet.getDataRange().getValues();
   if (existingRows.length === 0) return { success: false, error: 'PO sheet is not initialized' };
@@ -817,11 +640,10 @@ function bulkUpsertPOs(rows) {
   const poIdCol = headers.indexOf('po_id');
   const createdAtCol = headers.indexOf('created_at');
 
-  const dataRows = existingRows.slice(1);
-  const indexByPoNo = {};
-  for (let i = 0; i < dataRows.length; i++) {
-    const poNo = String(dataRows[i][poNoCol] || '').trim();
-    if (poNo) indexByPoNo[poNo.toLowerCase()] = i;
+  const rowByPoNo = {};
+  for (let i = 1; i < existingRows.length; i++) {
+    const poNo = String(existingRows[i][poNoCol] || '').trim();
+    if (poNo) rowByPoNo[poNo.toLowerCase()] = i + 1;
   }
 
   let added = 0;
@@ -834,7 +656,7 @@ function bulkUpsertPOs(rows) {
     const vendorName = String((r && r.vendor_name) || '').trim();
     if (!poNo || !poDate || !vendorName) { skipped++; return; }
 
-    const items = normalizeItems_(r.items);
+    const items = Array.isArray(r.items) ? r.items : [];
     const transport = parseFloat((r && r.transport) || 0) || 0;
     const cgstPct = parseFloat((r && r.cgst_percent) || 0) || 0;
     const sgstPct = parseFloat((r && r.sgst_percent) || 0) || 0;
@@ -843,13 +665,13 @@ function bulkUpsertPOs(rows) {
       : calcGrandTotal_(items, transport, cgstPct, sgstPct);
 
     const key = poNo.toLowerCase();
-    const targetIdx = indexByPoNo[key];
+    const targetRow = rowByPoNo[key];
 
     let poId = Utilities.getUuid();
     let createdAt = new Date();
-    if (targetIdx !== undefined) {
-      poId = dataRows[targetIdx][poIdCol] || poId;
-      createdAt = dataRows[targetIdx][createdAtCol] || createdAt;
+    if (targetRow) {
+      poId = existingRows[targetRow - 1][poIdCol] || poId;
+      createdAt = existingRows[targetRow - 1][createdAtCol] || createdAt;
     }
 
     const out = [
@@ -872,20 +694,17 @@ function bulkUpsertPOs(rows) {
       createdAt
     ];
 
-    if (targetIdx !== undefined) {
-      dataRows[targetIdx] = out;
+    if (targetRow) {
+      sheet.getRange(targetRow, 1, 1, out.length).setValues([out]);
       updated++;
     } else {
-      indexByPoNo[key] = dataRows.length;
-      dataRows.push(out);
+      sheet.appendRow(out);
+      const newRow = sheet.getLastRow();
+      rowByPoNo[key] = newRow;
       added++;
     }
   });
 
-  if (dataRows.length > 0) {
-    sheet.getRange(2, 1, dataRows.length, 17).setValues(dataRows);
-  }
-  logAudit_('bulk_upsert_pos', 'PurchaseOrders', 'Added: ' + added + ', Updated: ' + updated);
   return { success: true, added: added, updated: updated, skipped: skipped };
 }
 
@@ -899,8 +718,7 @@ function getUsersSheet() {
     sheet = ss.insertSheet(SHEET_USERS);
     sheet.appendRow(['username', 'password', 'role']);
     sheet.getRange(1, 1, 1, 3).setFontWeight('bold');
-    sheet.setFrozenRows(1);
-    sheet.appendRow(['ranga', 'Ranga@7677', 'admin']);
+    sheet.appendRow(['ranga', 'Ranga@7677', 'admin']); // default admin
   }
   return sheet;
 }
@@ -924,32 +742,21 @@ function readUsers() {
 }
 
 function saveUsers(users) {
-  if (!Array.isArray(users)) return { success: false, error: 'Users payload must be an array' };
-  const cleanUsers = users.filter(function(u) {
-    return u && String(u.username || '').trim();
-  });
-  if (!cleanUsers.length) {
-    return { success: false, error: 'At least one user account must remain' };
-  }
-
   const sheet = getUsersSheet();
+  // Clear everything except header
   if (sheet.getLastRow() > 1) {
-    sheet.getRange(2, 1, sheet.getLastRow() - 1, 3).clearContent();
+    sheet.getRange(2, 1, sheet.getLastRow() - 1, 3).clear();
   }
-  const rows = cleanUsers.map(function(u) {
-    return [
-      String(u.username).trim(),
-      String(u.password || '').trim(),
-      String(u.role || 'viewer').trim() || 'viewer'
-    ];
-  });
-  sheet.getRange(2, 1, rows.length, 3).setValues(rows);
-  logAudit_('save_users', 'Users', 'Count: ' + rows.length);
+  // Batch write all users at once (much faster than row-by-row)
+  if (users.length > 0) {
+    const rows = users.map(u => [u.username, u.password, u.role || 'viewer']);
+    sheet.getRange(2, 1, rows.length, 3).setValues(rows);
+  }
   return { success: true };
 }
 
 // ============================================================
-// SETTINGS (key-value store)
+// SETTINGS  (key-value store)
 // ============================================================
 function getSettingsSheet_() {
   const ss = getSS_();
@@ -958,7 +765,6 @@ function getSettingsSheet_() {
     sheet = ss.insertSheet(SHEET_SETTINGS);
     sheet.appendRow(['key', 'value']);
     sheet.getRange(1, 1, 1, 2).setFontWeight('bold');
-    sheet.setFrozenRows(1);
   }
   return sheet;
 }
@@ -969,4 +775,52 @@ function readSettings() {
   if (rows.length <= 1) return {};
 
   const obj = {};
-  for (
+  for (let i = 1; i < rows.length; i++) {
+    const key = String(rows[i][0] || '').trim();
+    if (key) obj[key] = rows[i][1] || '';
+  }
+  return obj;
+}
+
+function saveSetting(key, value) {
+  if (!key) return { success: false, error: 'Key is required' };
+  const sheet = getSettingsSheet_();
+  const rows = sheet.getDataRange().getValues();
+
+  // Find existing key
+  for (let i = 1; i < rows.length; i++) {
+    if (String(rows[i][0]).trim() === key) {
+      sheet.getRange(i + 1, 2).setValue(value !== undefined ? value : '');
+      return { success: true };
+    }
+  }
+  // Key not found — append
+  sheet.appendRow([key, value !== undefined ? value : '']);
+  return { success: true };
+}
+
+function saveSettingsBulk(settings) {
+  if (!settings || typeof settings !== 'object') return { success: false, error: 'Invalid settings object' };
+  const keys = Object.keys(settings);
+  if (!keys.length) return { success: true };
+
+  const sheet = getSettingsSheet_();
+  const rows = sheet.getDataRange().getValues();
+
+  // Build a map of existing key → row index (1-based)
+  const keyRowMap = {};
+  for (let i = 1; i < rows.length; i++) {
+    keyRowMap[String(rows[i][0]).trim()] = i + 1;
+  }
+
+  keys.forEach(function(key) {
+    const val = settings[key] !== undefined ? settings[key] : '';
+    if (keyRowMap[key]) {
+      sheet.getRange(keyRowMap[key], 2).setValue(val);
+    } else {
+      sheet.appendRow([key, val]);
+    }
+  });
+
+  return { success: true };
+}
